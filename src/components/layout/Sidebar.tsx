@@ -16,6 +16,7 @@ import {
   History,
   ShieldCheck,
   ClipboardList,
+  Vault,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -24,6 +25,7 @@ const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Users", href: "/users", icon: Users },
   { name: "Wallets (OpenXSwitch)", href: "/wallets", icon: Building2 },
+  { name: "Vaults", href: "/vaults", icon: Vault },
   { name: "Send (OpenXSwitch)", href: "/oxs-send", icon: ArrowUpRight },
   { name: "Receive (OpenXSwitch)", href: "/oxs-receive", icon: ArrowDownLeft },
   { name: "Swap (OpenXSwitch)", href: "/oxs-swap", icon: RefreshCw },

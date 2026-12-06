@@ -23,6 +23,7 @@ import ReconciliationSettlement from "@/pages/ReconciliationSettlement";
 import Settings from "@/pages/Settings";
 import AdminRoles from "@/pages/AdminRoles";
 import Onboarding from "@/pages/Onboarding";
+import VaultManagement from "@/pages/VaultManagement";
 import ForceChangePassword from "@/pages/ForceChangePassword";
 import AcceptInvite from "@/pages/AcceptInvite";
 import NotFound from "@/pages/NotFound";
@@ -55,6 +56,7 @@ function AppRoutes() {
         <Route path="/" element={<ProtectedRoute element={<Dashboard />} />} />
         <Route path="/users" element={<ProtectedRoute element={<Users />} />} />
         <Route path="/wallets" element={<ProtectedRoute element={<Wallets />} />} />
+        <Route path="/vaults" element={<ProtectedRoute element={<VaultManagement />} />} />
         <Route path="/oxs-send" element={<ProtectedRoute element={<OxsSend />} />} />
         <Route path="/oxs-receive" element={<ProtectedRoute element={<OxsReceive />} />} />
         <Route path="/oxs-swap" element={<ProtectedRoute element={<OxsSwap />} />} />
