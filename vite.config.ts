@@ -22,4 +22,20 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // React + router change only when dependencies do, so a separate chunk
+        // stays cached across app deploys. Pages are split via React.lazy in
+        // App.tsx, which also keeps recharts inside the Dashboard chunk.
+        // (Don't add a manual "charts" chunk: Rollup would place its shared
+        // CommonJS helpers there and every page would preload it.)
+        manualChunks(id) {
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run[\\/]router)[\\/]/.test(id)) {
+            return "react-vendor";
+          }
+        },
+      },
+    },
+  },
 }));
