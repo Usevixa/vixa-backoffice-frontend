@@ -64,7 +64,7 @@ const navigation: NavEntry[] = [
     icon: Megaphone,
     children: [
       { name: "Rewards", href: "/campaign/rewards" },
-      { name: "Referrals", href: "/campaign/referrals", disabled: true },
+      { name: "Referrals", href: "/campaign/referrals" },
     ],
   },
   { name: "Rates & Markups", href: "/rates", icon: Percent, disabled: true },
