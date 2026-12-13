@@ -27,6 +27,7 @@ const AdminRoles = lazyWithRetry(() => import("@/pages/AdminRoles"));
 const Onboarding = lazyWithRetry(() => import("@/pages/Onboarding"));
 const VaultManagement = lazyWithRetry(() => import("@/pages/VaultManagement"));
 const CampaignRewards = lazyWithRetry(() => import("@/pages/CampaignRewards"));
+const CampaignReferrals = lazyWithRetry(() => import("@/pages/CampaignReferrals"));
 const RewardEnrolments = lazyWithRetry(() => import("@/pages/RewardEnrolments"));
 const ForceChangePassword = lazyWithRetry(() => import("@/pages/ForceChangePassword"));
 const AcceptInvite = lazyWithRetry(() => import("@/pages/AcceptInvite"));
@@ -78,6 +79,7 @@ function AppRoutes() {
           <Route path="/admin-roles" element={<ProtectedRoute element={<AdminRoles />} />} />
           <Route path="/onboarding" element={<ProtectedRoute element={<Onboarding />} />} />
           <Route path="/campaign/rewards" element={<ProtectedRoute element={<CampaignRewards />} />} />
+          <Route path="/campaign/referrals" element={<ProtectedRoute element={<CampaignReferrals />} />} />
           <Route path="/campaign/rewards/:rewardId/enrolments" element={<ProtectedRoute element={<RewardEnrolments />} />} />
         </Route>
         <Route path="/force-change-password" element={<ForcePasswordRoute />} />
