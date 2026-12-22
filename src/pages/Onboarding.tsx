@@ -3,8 +3,6 @@ import {
   Search,
   Eye,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   X,
   ScanLine,
   Users,
@@ -15,6 +13,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { DataPagination } from "@/components/ui/DataPagination";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -33,7 +32,6 @@ import {
 import { OnboardingDetailsSheet } from "@/components/onboarding/OnboardingDetailsSheet";
 import { OnboardingDropoff } from "@/types/onboarding";
 
-const PAGE_SIZE = 20;
 
 const STAGES = [
   "Started",
@@ -45,10 +43,13 @@ const STAGES = [
   "Completed",
 ];
 
+const PAGE_SIZE_OPTIONS = [20, 50, 100];
+
 export default function Onboarding() {
   const [selectedPhone, setSelectedPhone] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -73,7 +74,7 @@ export default function Onboarding() {
     dateFrom: dateFrom || undefined,
     dateTo: dateTo || undefined,
     page: currentPage,
-    pageSize: PAGE_SIZE,
+    pageSize: pageSize,
   });
 
   const { data: funnel } = useOnboardingFunnel();
@@ -317,50 +318,18 @@ export default function Onboarding() {
             ))}
           </tbody>
         </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">
-          {total === 0
-            ? "0"
-            : `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(
-                currentPage * PAGE_SIZE,
-                total,
-              )}`}{" "}
-          of {total}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Prev
-          </Button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <Button
-              key={p}
-              variant={currentPage === p ? "default" : "outline"}
-              size="sm"
-              onClick={() => setCurrentPage(p)}
-              className="w-8 px-0"
-            >
-              {p}
-            </Button>
-          ))}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <DataPagination
+          page={currentPage}
+          pageSize={pageSize}
+          totalCount={total}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+        />
       </div>
 
       <OnboardingDetailsSheet

@@ -1,12 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import {
   Search,
   ArrowUpRight,
   AlertTriangle,
   Eye,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,6 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { DataPagination } from "@/components/ui/DataPagination";
+import { FilterField } from "@/components/ui/FilterField";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useWithdrawals, useWithdrawalStats } from "@/hooks/useWithdrawalQueries";
@@ -32,13 +32,15 @@ function statusVariant(status: string): "success" | "warning" | "error" {
   return "error";
 }
 
+const PAGE_SIZE_OPTIONS = [15, 25, 50];
+
 export default function Withdrawals() {
   const [selectedWithdrawalId, setSelectedWithdrawalId] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
 
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 15;
+  const [pageSize, setPageSize] = useState(15);
   const [queuePage, setQueuePage] = useState(1);
 
   const [searchInput, setSearchInput] = useState("");
@@ -174,63 +176,72 @@ export default function Withdrawals() {
         {/* All Withdrawals Tab */}
         <TabsContent value="all" className="space-y-4">
           <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground">From</span>
-              <Input
-                type="date"
-                className="w-40"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-              />
-              <span className="text-sm text-muted-foreground">To</span>
-              <Input
-                type="date"
-                className="w-40"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-              />
+            <div className="flex flex-wrap items-end gap-3">
+              <FilterField label="Search" htmlFor="withdrawals-search" className="min-w-[220px] max-w-sm flex-1">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="withdrawals-search"
+                    type="search"
+                    placeholder="Search user, withdrawal ref, OX ref, YC ref..."
+                    className="pl-9"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                  />
+                </div>
+              </FilterField>
+              <FilterField label="Coin" htmlFor="withdrawals-coin">
+                <Select value={coin} onValueChange={setCoin}>
+                  <SelectTrigger id="withdrawals-coin" className="w-36">
+                    <SelectValue placeholder="Coin" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Coins</SelectItem>
+                    <SelectItem value="USDT">USDT</SelectItem>
+                    <SelectItem value="USDC">USDC</SelectItem>
+                    <SelectItem value="BTC">BTC</SelectItem>
+                    <SelectItem value="ETH">ETH</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FilterField>
+              <FilterField label="Status" htmlFor="withdrawals-status">
+                <Select value={status} onValueChange={setStatus}>
+                  <SelectTrigger id="withdrawals-status" className="w-40">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="SWAP_COMPLETED">Swapped</SelectItem>
+                    <SelectItem value="failed">Failed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FilterField>
+              <FilterField label="Date from" htmlFor="withdrawals-from">
+                <Input
+                  id="withdrawals-from"
+                  type="date"
+                  className="w-40"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                />
+              </FilterField>
+              <FilterField label="Date to" htmlFor="withdrawals-to">
+                <Input
+                  id="withdrawals-to"
+                  type="date"
+                  className="w-40"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                />
+              </FilterField>
               {hasActiveFilters && (
-                <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="h-10 text-muted-foreground">
                   <X className="mr-1 h-3.5 w-3.5" />
                   Clear
                 </Button>
               )}
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  type="search"
-                  placeholder="Search user, withdrawal ref, OX ref, YC ref..."
-                  className="pl-9"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                />
-              </div>
-              <Select value={coin} onValueChange={setCoin}>
-                <SelectTrigger className="w-36">
-                  <SelectValue placeholder="Coin" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Coins</SelectItem>
-                  <SelectItem value="USDT">USDT</SelectItem>
-                  <SelectItem value="USDC">USDC</SelectItem>
-                  <SelectItem value="BTC">BTC</SelectItem>
-                  <SelectItem value="ETH">ETH</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={status} onValueChange={setStatus}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="SWAP_COMPLETED">Swapped</SelectItem>
-                  <SelectItem value="failed">Failed</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
           </div>
 
@@ -239,13 +250,21 @@ export default function Withdrawals() {
             isLoading={isLoading}
             isError={isError}
             onSelect={openDetail}
-          />
-          <WithdrawalsPagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalCount={totalCount}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
+            footer={
+              <DataPagination
+                page={currentPage}
+                pageSize={pageSize}
+                totalCount={totalCount}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={(size) => {
+                  setPageSize(size);
+                  setCurrentPage(1);
+                  setQueuePage(1);
+                }}
+                pageSizeOptions={PAGE_SIZE_OPTIONS}
+              />
+            }
           />
         </TabsContent>
 
@@ -256,13 +275,21 @@ export default function Withdrawals() {
             isLoading={queueLoading}
             isError={queueError}
             onSelect={openDetail}
-          />
-          <WithdrawalsPagination
-            currentPage={queuePage}
-            totalPages={queueTotalPages}
-            totalCount={queueTotal}
-            pageSize={pageSize}
-            onPageChange={setQueuePage}
+            footer={
+              <DataPagination
+                page={queuePage}
+                pageSize={pageSize}
+                totalCount={queueTotal}
+                totalPages={queueTotalPages}
+                onPageChange={setQueuePage}
+                onPageSizeChange={(size) => {
+                  setPageSize(size);
+                  setCurrentPage(1);
+                  setQueuePage(1);
+                }}
+                pageSizeOptions={PAGE_SIZE_OPTIONS}
+              />
+            }
           />
         </TabsContent>
       </Tabs>
@@ -281,11 +308,13 @@ function WithdrawalsTable({
   isLoading,
   isError,
   onSelect,
+  footer,
 }: {
   items: Withdrawal[];
   isLoading: boolean;
   isError: boolean;
   onSelect: (id: number) => void;
+  footer?: ReactNode;
 }) {
   return (
     <div className="content-card">
@@ -407,65 +436,7 @@ function WithdrawalsTable({
           ))}
         </tbody>
       </table>
-    </div>
-  );
-}
-
-function WithdrawalsPagination({
-  currentPage,
-  totalPages,
-  totalCount,
-  pageSize,
-  onPageChange,
-}: {
-  currentPage: number;
-  totalPages: number;
-  totalCount: number;
-  pageSize: number;
-  onPageChange: (page: number) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between">
-      <span className="text-sm text-muted-foreground">
-        {totalCount === 0
-          ? "0"
-          : `${(currentPage - 1) * pageSize + 1}–${Math.min(
-              currentPage * pageSize,
-              totalCount
-            )}`}{" "}
-        of {totalCount}
-      </span>
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={currentPage === 1}
-          onClick={() => onPageChange(currentPage - 1)}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          Prev
-        </Button>
-        {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-          <Button
-            key={p}
-            variant={currentPage === p ? "default" : "outline"}
-            size="sm"
-            onClick={() => onPageChange(p)}
-            className="w-8 px-0"
-          >
-            {p}
-          </Button>
-        ))}
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={currentPage === totalPages}
-          onClick={() => onPageChange(currentPage + 1)}
-        >
-          Next
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
+      {footer}
     </div>
   );
 }

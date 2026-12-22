@@ -20,15 +20,15 @@ export function MetricCard({
 }: MetricCardProps) {
   // Derive background tint from iconColor
   const iconBgMap: Record<string, string> = {
-    "text-primary": "bg-primary/8",
-    "text-success": "bg-success/8",
-    "text-warning": "bg-warning/8",
-    "text-destructive": "bg-destructive/8",
+    "text-primary": "bg-primary/10",
+    "text-success": "bg-success/10",
+    "text-warning": "bg-warning/10",
+    "text-destructive": "bg-destructive/10",
   };
-  const iconBg = iconBgMap[iconColor] || "bg-primary/8";
+  const iconBg = iconBgMap[iconColor] || "bg-primary/10";
 
   return (
-    <div className="group metric-card relative overflow-hidden">
+    <div className="group metric-card relative overflow-hidden" data-tone={iconColor.replace("text-", "")}>
       {/* Subtle top accent line */}
       <div
         className={cn(

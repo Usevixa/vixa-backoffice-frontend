@@ -6,8 +6,6 @@ import {
   XCircle,
   Eye,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -20,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { DataPagination } from "@/components/ui/DataPagination";
 import { cn } from "@/lib/utils";
 import { useWebhookLogs } from "@/hooks/useWebhookQueries";
 import { WebhookDetailsSheet } from "@/components/webhooks/WebhookDetailsSheet";
@@ -36,11 +35,13 @@ const FALLBACK_PROVIDERS = [
   { name: "Yellow Card", status: "" },
 ];
 
+const PAGE_SIZE_OPTIONS = [15, 25, 50];
+
 export default function Webhooks() {
   const [selectedWebhookId, setSelectedWebhookId] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 15;
+  const [pageSize, setPageSize] = useState(15);
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -318,50 +319,18 @@ export default function Webhooks() {
             ))}
           </tbody>
         </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">
-          {totalCount === 0
-            ? "0"
-            : `${(currentPage - 1) * pageSize + 1}–${Math.min(
-                currentPage * pageSize,
-                totalCount
-              )}`}{" "}
-          of {totalCount}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Prev
-          </Button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <Button
-              key={p}
-              variant={currentPage === p ? "default" : "outline"}
-              size="sm"
-              onClick={() => setCurrentPage(p)}
-              className="w-8 px-0"
-            >
-              {p}
-            </Button>
-          ))}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <DataPagination
+          page={currentPage}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+        />
       </div>
 
       <WebhookDetailsSheet

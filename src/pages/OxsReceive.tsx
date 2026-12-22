@@ -4,8 +4,6 @@ import {
   ArrowDownLeft,
   Eye,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -18,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { DataPagination } from "@/components/ui/DataPagination";
+import { FilterField } from "@/components/ui/FilterField";
 import { cn } from "@/lib/utils";
 import { useReceives, useReceiveStats } from "@/hooks/useReceiveQueries";
 import { ReceiveDetailsSheet } from "@/components/receives/ReceiveDetailsSheet";
@@ -35,12 +35,13 @@ function statusVariant(status: string): "success" | "warning" | "error" {
   return "error";
 }
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE_OPTIONS = [15, 25, 50];
 
 export default function OxsReceive() {
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
 
   // Filter state
   const [searchInput, setSearchInput] = useState("");
@@ -72,7 +73,7 @@ export default function OxsReceive() {
     DateFrom: dateFrom || undefined,
     DateTo: dateTo || undefined,
     PageNo: currentPage,
-    PageSize: PAGE_SIZE,
+    PageSize: pageSize,
   });
 
   const receives = data?.items ?? [];
@@ -145,75 +146,84 @@ export default function OxsReceive() {
 
       {/* Filters */}
       <div className="space-y-3">
-        {/* Date range row */}
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">From</span>
-          <Input
-            type="date"
-            className="w-40"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-          />
-          <span className="text-sm text-muted-foreground">To</span>
-          <Input
-            type="date"
-            className="w-40"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-          />
+        <div className="flex flex-wrap items-end gap-3">
+          <FilterField label="Search" htmlFor="receives-search" className="min-w-[220px] max-w-sm flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="receives-search"
+                type="search"
+                placeholder="Search user, receive ref, provider ref..."
+                className="pl-9"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+              />
+            </div>
+          </FilterField>
+          <FilterField label="Coin" htmlFor="receives-coin">
+            <Select value={coin} onValueChange={setCoin}>
+              <SelectTrigger id="receives-coin" className="w-36">
+                <SelectValue placeholder="Coin" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Coins</SelectItem>
+                <SelectItem value="USDT">USDT</SelectItem>
+                <SelectItem value="USDC">USDC</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Tx Type" htmlFor="receives-tx-type">
+            <Select value={txType} onValueChange={setTxType}>
+              <SelectTrigger id="receives-tx-type" className="w-40">
+                <SelectValue placeholder="Tx Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Tx Types</SelectItem>
+                <SelectItem value="On-Chain">On-Chain</SelectItem>
+                <SelectItem value="On-Ramp">On-Ramp</SelectItem>
+                <SelectItem value="Internal">Internal</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Status" htmlFor="receives-status">
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger id="receives-status" className="w-40">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="detected">Detected</SelectItem>
+                <SelectItem value="processing">Processing</SelectItem>
+                <SelectItem value="confirmed">Confirmed</SelectItem>
+                <SelectItem value="credited">Credited</SelectItem>
+                <SelectItem value="failed">Failed</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Date from" htmlFor="receives-from">
+            <Input
+              id="receives-from"
+              type="date"
+              className="w-40"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+          </FilterField>
+          <FilterField label="Date to" htmlFor="receives-to">
+            <Input
+              id="receives-to"
+              type="date"
+              className="w-40"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+          </FilterField>
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+            <Button variant="ghost" size="sm" onClick={clearFilters} className="h-10 text-muted-foreground">
               <X className="mr-1 h-3.5 w-3.5" />
               Clear
             </Button>
           )}
-        </div>
-        {/* Other filters row */}
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search user, receive ref, provider ref..."
-              className="pl-9"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-          </div>
-          <Select value={coin} onValueChange={setCoin}>
-            <SelectTrigger className="w-36">
-              <SelectValue placeholder="Coin" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Coins</SelectItem>
-              <SelectItem value="USDT">USDT</SelectItem>
-              <SelectItem value="USDC">USDC</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={txType} onValueChange={setTxType}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Tx Type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Tx Types</SelectItem>
-              <SelectItem value="On-Chain">On-Chain</SelectItem>
-              <SelectItem value="On-Ramp">On-Ramp</SelectItem>
-              <SelectItem value="Internal">Internal</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="detected">Detected</SelectItem>
-              <SelectItem value="processing">Processing</SelectItem>
-              <SelectItem value="confirmed">Confirmed</SelectItem>
-              <SelectItem value="credited">Credited</SelectItem>
-              <SelectItem value="failed">Failed</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
       </div>
 
@@ -322,50 +332,18 @@ export default function OxsReceive() {
             ))}
           </tbody>
         </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">
-          {totalCount === 0
-            ? "0"
-            : `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(
-                currentPage * PAGE_SIZE,
-                totalCount
-              )}`}{" "}
-          of {totalCount}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Prev
-          </Button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <Button
-              key={p}
-              variant={currentPage === p ? "default" : "outline"}
-              size="sm"
-              onClick={() => setCurrentPage(p)}
-              className="w-8 px-0"
-            >
-              {p}
-            </Button>
-          ))}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <DataPagination
+          page={currentPage}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+        />
       </div>
 
       <ReceiveDetailsSheet

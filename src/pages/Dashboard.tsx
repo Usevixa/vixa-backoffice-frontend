@@ -45,15 +45,17 @@ function SectionLabel({ icon: Icon, label }: { icon: React.ElementType; label: s
 }
 
 function moneyFlowChange(item: MoneyFlowItem, label: string): { change: string; changeType: "positive" | "negative" | "neutral" } {
-  if (item.changePercent !== null) {
-    const pct = Number(item.changePercent);
+  // The API can omit changePercent or send null (e.g. "All Time" has no previous
+  // period) — only show a % when it's a real number, otherwise show the count.
+  const pct = item.changePercent == null ? NaN : Number(item.changePercent);
+  if (Number.isFinite(pct)) {
     return {
       change: pct >= 0 ? `+${pct.toFixed(1)}% from last period` : `${pct.toFixed(1)}% from last period`,
       changeType: pct > 0 ? "positive" : pct < 0 ? "negative" : "neutral",
     };
   }
   return {
-    change: `${item.count} ${label}`,
+    change: `${Number(item.count) || 0} ${label}`,
     changeType: "neutral",
   };
 }
