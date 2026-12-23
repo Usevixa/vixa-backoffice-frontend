@@ -1,13 +1,10 @@
 import { useState, useEffect } from "react";
 import {
   Search,
-  Filter,
   MoreHorizontal,
   Eye,
   UserX,
   Flag,
-  ChevronLeft,
-  ChevronRight,
   Loader2,
   X,
 } from "lucide-react";
@@ -27,15 +24,30 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { DataPagination } from "@/components/ui/DataPagination";
+import { FilterField } from "@/components/ui/FilterField";
 import { cn } from "@/lib/utils";
 import { User } from "@/types/user";
-import { useUsers, useFreezeWallets, useUnfreezeWallet, useFlagUser } from "@/hooks/useUserQueries";
+import { useUsers, useUserStats, useFreezeWallets, useUnfreezeWallet, useFlagUser } from "@/hooks/useUserQueries";
 import { UserDetailsSheet } from "@/components/users/UserDetailsSheet";
+import { UserStatsCards } from "@/components/users/UserStatsCards";
 
 const riskLevelColors = {
   low: "bg-success/10 text-success",
   medium: "bg-warning/10 text-warning",
   high: "bg-destructive/10 text-destructive",
+};
+
+const nf = new Intl.NumberFormat("en-US");
+
+// Same periods the dashboard uses
+const PERIOD_LABELS: Record<string, string> = {
+  today: "Today",
+  "24h": "24h",
+  "7d": "7 Days",
+  "30d": "30 Days",
+  "90d": "90 Days",
+  all: "All Time",
 };
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
@@ -75,6 +87,9 @@ export default function Users() {
     DateTo: dateTo || undefined,
   });
 
+  const [statsPeriod, setStatsPeriod] = useState("all");
+  const { data: stats, isFetching: statsFetching } = useUserStats(statsPeriod);
+
   const hasActiveFilters =
     !!searchInput || kycStatus !== "all" || riskLevel !== "all" ||
     walletStatus !== "all" || !!dateFrom || !!dateTo;
@@ -107,85 +122,112 @@ export default function Users() {
 
   return (
     <div className="space-y-6">
-      <div className="page-header">
-        <h1 className="page-title">Users</h1>
-        <p className="page-description">
-          Manage platform users, KYC status, risk levels, and wallet access
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="page-header">
+          <h1 className="page-title">Users</h1>
+          <p className="page-description">
+            Manage platform users, KYC status, risk levels, and wallet access
+          </p>
+        </div>
+        <Select value={statsPeriod} onValueChange={setStatsPeriod}>
+          <SelectTrigger className="h-9 w-[140px] text-sm" aria-label="Stats period">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(PERIOD_LABELS).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
+
+      {/* Stats */}
+      <UserStatsCards
+        stats={stats}
+        periodLabel={statsPeriod !== "all" ? PERIOD_LABELS[statsPeriod] : undefined}
+        loading={statsFetching}
+      />
 
       {/* Filters */}
       <div className="space-y-3">
-        {/* Date range row — API only fires when both dates are set */}
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">From</span>
-          <Input
-            type="date"
-            className="w-40"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-          />
-          <span className="text-sm text-muted-foreground">To</span>
-          <Input
-            type="date"
-            className="w-40"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-          />
+        <div className="flex flex-wrap items-end gap-3">
+          <FilterField label="Search" htmlFor="users-search" className="min-w-[220px] max-w-sm flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="users-search"
+                type="search"
+                placeholder="Search by name, phone, user ID..."
+                className="pl-9"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+              />
+            </div>
+          </FilterField>
+          <FilterField label="KYC Status" htmlFor="users-kyc-status">
+            <Select value={kycStatus} onValueChange={setKycStatus}>
+              <SelectTrigger id="users-kyc-status" className="w-40">
+                <SelectValue placeholder="KYC Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="failed">Failed</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Risk Level" htmlFor="users-risk-level">
+            <Select value={riskLevel} onValueChange={setRiskLevel}>
+              <SelectTrigger id="users-risk-level" className="w-40">
+                <SelectValue placeholder="Risk Level" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Levels</SelectItem>
+                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Wallet Status" htmlFor="users-wallet-status">
+            <Select value={walletStatus} onValueChange={setWalletStatus}>
+              <SelectTrigger id="users-wallet-status" className="w-40">
+                <SelectValue placeholder="Wallet Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Wallets</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="frozen">Frozen</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Date from" htmlFor="users-from">
+            <Input
+              id="users-from"
+              type="date"
+              className="w-40"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+          </FilterField>
+          <FilterField label="Date to" htmlFor="users-to">
+            <Input
+              id="users-to"
+              type="date"
+              className="w-40"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+          </FilterField>
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+            <Button variant="ghost" size="sm" onClick={clearFilters} className="h-10 text-muted-foreground">
               <X className="mr-1 h-3.5 w-3.5" />
               Clear
             </Button>
           )}
-        </div>
-        {/* Other filters row */}
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search by name, phone, user ID..."
-              className="pl-9"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-          </div>
-          <Select value={kycStatus} onValueChange={setKycStatus}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="KYC Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="verified">Verified</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="failed">Failed</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={riskLevel} onValueChange={setRiskLevel}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Risk Level" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Levels</SelectItem>
-              <SelectItem value="low">Low</SelectItem>
-              <SelectItem value="medium">Medium</SelectItem>
-              <SelectItem value="high">High</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={walletStatus} onValueChange={setWalletStatus}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Wallet Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Wallets</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="frozen">Frozen</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button variant="outline" size="icon">
-            <Filter className="h-4 w-4" />
-          </Button>
         </div>
       </div>
 
@@ -322,69 +364,18 @@ export default function Users() {
             ))}
           </tbody>
         </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Rows per page:</span>
-          <Select
-            value={String(pageSize)}
-            onValueChange={(v) => {
-              setPageSize(Number(v));
-              setCurrentPage(1);
-            }}
-          >
-            <SelectTrigger className="w-20">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PAGE_SIZE_OPTIONS.map((s) => (
-                <SelectItem key={s} value={String(s)}>
-                  {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <span className="text-sm text-muted-foreground">
-            Showing{" "}
-            {users.length === 0
-              ? 0
-              : Math.min((currentPage - 1) * pageSize + 1, users.length)}
-            –{Math.min(currentPage * pageSize, users.length)} of {users.length}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Prev
-          </Button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <Button
-              key={p}
-              variant={currentPage === p ? "default" : "outline"}
-              size="sm"
-              onClick={() => setCurrentPage(p)}
-              className="w-8 px-0"
-            >
-              {p}
-            </Button>
-          ))}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <DataPagination
+          page={currentPage}
+          pageSize={pageSize}
+          totalCount={users.length}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+        />
       </div>
 
       <UserDetailsSheet

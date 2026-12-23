@@ -138,18 +138,36 @@
 }
 
 @layer components {
+  /* Stat cards get a soft wash of their colour instead of flat white.
+     The colour comes from the border class a card already has
+     (border-success/30, border-warning/30, …); plain cards get a faint primary wash. */
   .metric-card {
-    @apply bg-card rounded-xl border border-border p-5 transition-all duration-200;
+    --tint: var(--primary);
+    --tint-alpha: 0.045;
+    @apply relative rounded-xl border border-border p-5 transition-all duration-200;
+    background:
+      radial-gradient(120% 90% at 0% 0%, hsl(var(--tint) / var(--tint-alpha)), transparent 60%),
+      hsl(var(--card));
     box-shadow: var(--shadow-sm);
   }
 
+  .metric-card[class*="border-success"],     .metric-card[data-tone="success"] { --tint: var(--success);     --tint-alpha: 0.11; }
+  .metric-card[class*="border-warning"],     .metric-card[data-tone="warning"] { --tint: var(--warning);     --tint-alpha: 0.12; }
+  .metric-card[class*="border-destructive"], .metric-card[data-tone="destructive"] { --tint: var(--destructive); --tint-alpha: 0.10; }
+  .metric-card[class*="border-primary"],     .metric-card[data-tone="primary"] { --tint: var(--primary);     --tint-alpha: 0.10; }
+
   .metric-card:hover {
     box-shadow: var(--shadow-md);
-    border-color: hsl(var(--primary) / 0.15);
+    transform: translateY(-1px);
+  }
+
+  /* Only plain cards change border on hover — coloured ones keep their colour */
+  .metric-card:not([class*="border-"]):hover {
+    border-color: hsl(var(--primary) / 0.2);
   }
 
   .metric-value {
-    @apply text-2xl font-bold text-foreground;
+    @apply text-2xl font-bold tracking-tight tabular-nums text-foreground;
   }
 
   .metric-label {
@@ -171,16 +189,22 @@
   }
 
   .data-table th {
-    @apply px-4 py-3 text-left font-medium text-muted-foreground;
+    @apply px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap border-b;
     background: hsl(var(--table-header));
-  }
-
-  .data-table td {
-    @apply px-4 py-3 border-b;
     border-color: hsl(var(--table-border));
   }
 
-  .data-table tr:hover td {
+  .data-table td {
+    @apply px-4 py-3 border-b align-middle transition-colors;
+    border-color: hsl(var(--table-border));
+  }
+
+  /* The card's border (or the pagination footer) closes the table. */
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .data-table tbody tr:hover td {
     background: hsl(var(--table-row-hover));
   }
 

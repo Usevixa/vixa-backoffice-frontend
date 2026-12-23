@@ -937,34 +937,37 @@ export default function AdminRoles() {
                 ))}
               </tbody>
             </table>
-          </div>
-
-          {/* Skip/take pagination */}
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">
-              {auditItems.length === 0 ? "No entries" : `Page ${auditPage} · ${auditItems.length} entries`}
-            </span>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!hasPrevAudit}
-                onClick={() => setAuditSkip(s => Math.max(0, s - AUDIT_TAKE))}
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Prev
-              </Button>
-              <span className="text-sm font-medium px-2">Page {auditPage}</span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!hasNextAudit}
-                onClick={() => setAuditSkip(s => s + AUDIT_TAKE)}
-              >
-                Next
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
+            {/* Skip/take paging: the API returns no total, so only previous/next */}
+            {(auditItems.length > 0 || hasPrevAudit) && (
+              <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-muted-foreground">
+                <span>
+                  Page <span className="font-medium text-foreground">{auditPage}</span>
+                  {auditItems.length > 0 && <> · {auditItems.length} entries</>}
+                </span>
+                <nav className="flex items-center gap-1" aria-label="Pagination">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8"
+                    disabled={!hasPrevAudit}
+                    onClick={() => setAuditSkip(s => Math.max(0, s - AUDIT_TAKE))}
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8"
+                    disabled={!hasNextAudit}
+                    onClick={() => setAuditSkip(s => s + AUDIT_TAKE)}
+                    aria-label="Next page"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </nav>
+              </div>
+            )}
           </div>
         </TabsContent>
       </Tabs>

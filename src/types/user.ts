@@ -66,3 +66,15 @@ export interface LockWalletPayload {
 export interface UnlockWalletPayload {
   reason: string;
 }
+
+// Counts from GET /api/v1/admin/users/stats → data
+export interface UserStats {
+  totalUsers: number;
+  verifiedUsers: number;
+  verifiedRate: number;
+  activeUsers: number;
+  newUsersInPeriod: number;
+  frozenWalletUsers: number;
+  flaggedUsers: number;
+  period: string;
+}
