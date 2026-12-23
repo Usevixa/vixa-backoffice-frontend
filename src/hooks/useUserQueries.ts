@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   getUsers,
+  getUserStats,
   getUserProfile,
   getUserKyc,
   getUserWallet,
@@ -18,6 +19,7 @@ import {
 } from "@/services/user.service";
 import {
   User,
+  UserStats,
   UserNote,
   UsersFilter,
   UpdateNotesPayload,
@@ -60,6 +62,16 @@ export function useUsers(filters?: UsersFilter) {
     queryKey: ["users", params] as const,
     queryFn: () => getUsers(params),
     select: (data: unknown) => ((data as any)?.data?.users ?? []) as User[],
+  });
+}
+
+export function useUserStats(period: string) {
+  return useQuery({
+    queryKey: ["user-stats", period] as const,
+    queryFn: () => getUserStats(period),
+    placeholderData: (prev) => prev, // keep old numbers while the new period loads
+    // Envelope { success, message, data } — fall back to a bare object just in case
+    select: (data: unknown) => ((data as any)?.data ?? data) as UserStats,
   });
 }
 

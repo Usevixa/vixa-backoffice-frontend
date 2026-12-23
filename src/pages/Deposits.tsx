@@ -4,8 +4,6 @@ import {
   ArrowDownLeft,
   Eye,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -18,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { DataPagination } from "@/components/ui/DataPagination";
+import { FilterField } from "@/components/ui/FilterField";
 import { cn } from "@/lib/utils";
 import { useDeposits, useDepositStats } from "@/hooks/useDepositQueries";
 import { DepositDetailsSheet } from "@/components/deposits/DepositDetailsSheet";
@@ -29,11 +29,13 @@ function statusVariant(status: string): "success" | "warning" | "error" {
   return "error";
 }
 
+const PAGE_SIZE_OPTIONS = [15, 25, 50];
+
 export default function Deposits() {
   const [selectedDepositId, setSelectedDepositId] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 15;
+  const [pageSize, setPageSize] = useState(15);
 
   // Filter state
   const [searchInput, setSearchInput] = useState("");
@@ -141,74 +143,83 @@ export default function Deposits() {
 
       {/* Filters */}
       <div className="space-y-3">
-        {/* Date range row */}
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">From</span>
-          <Input
-            type="date"
-            className="w-40"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-          />
-          <span className="text-sm text-muted-foreground">To</span>
-          <Input
-            type="date"
-            className="w-40"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-          />
+        <div className="flex flex-wrap items-end gap-3">
+          <FilterField label="Search" htmlFor="deposits-search" className="min-w-[220px] max-w-sm flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="deposits-search"
+                type="search"
+                placeholder="Search user, deposit ref, YC ref, OXS ref..."
+                className="pl-9"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+              />
+            </div>
+          </FilterField>
+          <FilterField label="Asset" htmlFor="deposits-asset">
+            <Select value={asset} onValueChange={setAsset}>
+              <SelectTrigger id="deposits-asset" className="w-36">
+                <SelectValue placeholder="Asset" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Assets</SelectItem>
+                <SelectItem value="USDT">USDT</SelectItem>
+                <SelectItem value="USDC">USDC</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Network" htmlFor="deposits-network">
+            <Select value={network} onValueChange={setNetwork}>
+              <SelectTrigger id="deposits-network" className="w-36">
+                <SelectValue placeholder="Network" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Networks</SelectItem>
+                <SelectItem value="SOL">SOL</SelectItem>
+                <SelectItem value="ETH">ETH</SelectItem>
+                <SelectItem value="TRX">TRX</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Status" htmlFor="deposits-status">
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger id="deposits-status" className="w-40">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="processing">Processing</SelectItem>
+                <SelectItem value="confirmed">Confirmed</SelectItem>
+                <SelectItem value="complete">Complete</SelectItem>
+                <SelectItem value="failed">Failed</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterField>
+          <FilterField label="Date from" htmlFor="deposits-from">
+            <Input
+              id="deposits-from"
+              type="date"
+              className="w-40"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+          </FilterField>
+          <FilterField label="Date to" htmlFor="deposits-to">
+            <Input
+              id="deposits-to"
+              type="date"
+              className="w-40"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+          </FilterField>
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+            <Button variant="ghost" size="sm" onClick={clearFilters} className="h-10 text-muted-foreground">
               <X className="mr-1 h-3.5 w-3.5" />
               Clear
             </Button>
           )}
-        </div>
-        {/* Other filters row */}
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search user, deposit ref, YC ref, OXS ref..."
-              className="pl-9"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-          </div>
-          <Select value={asset} onValueChange={setAsset}>
-            <SelectTrigger className="w-36">
-              <SelectValue placeholder="Asset" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Assets</SelectItem>
-              <SelectItem value="USDT">USDT</SelectItem>
-              <SelectItem value="USDC">USDC</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={network} onValueChange={setNetwork}>
-            <SelectTrigger className="w-36">
-              <SelectValue placeholder="Network" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Networks</SelectItem>
-              <SelectItem value="SOL">SOL</SelectItem>
-              <SelectItem value="ETH">ETH</SelectItem>
-              <SelectItem value="TRX">TRX</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="processing">Processing</SelectItem>
-              <SelectItem value="confirmed">Confirmed</SelectItem>
-              <SelectItem value="complete">Complete</SelectItem>
-              <SelectItem value="failed">Failed</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
       </div>
 
@@ -327,50 +338,18 @@ export default function Deposits() {
             ))}
           </tbody>
         </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">
-          {totalCount === 0
-            ? "0"
-            : `${(currentPage - 1) * pageSize + 1}–${Math.min(
-                currentPage * pageSize,
-                totalCount
-              )}`}{" "}
-          of {totalCount}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Prev
-          </Button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <Button
-              key={p}
-              variant={currentPage === p ? "default" : "outline"}
-              size="sm"
-              onClick={() => setCurrentPage(p)}
-              className="w-8 px-0"
-            >
-              {p}
-            </Button>
-          ))}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <DataPagination
+          page={currentPage}
+          pageSize={pageSize}
+          totalCount={totalCount}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+        />
       </div>
 
       <DepositDetailsSheet

@@ -138,66 +138,67 @@ export default function RewardEnrolments() {
       </Tabs>
 
       {/* Table */}
-      <div className="content-card relative overflow-x-auto">
+      <div className="content-card relative">
         {isFetching && !isLoading && (
           <div className="absolute inset-x-0 top-0 h-0.5 animate-pulse bg-primary" aria-hidden="true" />
         )}
-        <table className={cn("data-table", isPlaceholderData && "opacity-60 transition-opacity")}>
-          <thead>
-            <tr>
-              <th>Customer</th>
-              <th>Status</th>
-              <th>Progress</th>
-              <th>Amount Left</th>
-              <th>Bonus</th>
-              <th>Enrolled</th>
-              <th>Expires</th>
-              <th>Payout</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading && (
+        <div className="overflow-x-auto">
+          <table className={cn("data-table", isPlaceholderData && "opacity-60 transition-opacity")}>
+            <thead>
               <tr>
-                <td colSpan={COLUMN_COUNT} className="py-12">
-                  <div className="flex justify-center">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                  </div>
-                </td>
+                <th>Customer</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Amount Left</th>
+                <th>Bonus</th>
+                <th>Enrolled</th>
+                <th>Expires</th>
+                <th>Payout</th>
               </tr>
-            )}
-            {!isLoading && isError && (
-              <tr>
-                <td colSpan={COLUMN_COUNT} className="py-12 text-center text-sm">
-                  <p className="text-destructive">Failed to load enrolments. Please try again.</p>
-                  <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
-                    <RefreshCw className="mr-2 h-3.5 w-3.5" /> Retry
-                  </Button>
-                </td>
-              </tr>
-            )}
-            {!isLoading && !isError && items.length === 0 && (
-              <tr>
-                <td colSpan={COLUMN_COUNT} className="py-12 text-center text-sm text-muted-foreground">
-                  {status === "all" ? "No enrolments yet." : "No enrolments with this status."}
-                </td>
-              </tr>
-            )}
-            {!isLoading && !isError && items.map((row) => <EnrolmentRow key={row.id ?? row.userId} row={row} />)}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {isLoading && (
+                <tr>
+                  <td colSpan={COLUMN_COUNT} className="py-12">
+                    <div className="flex justify-center">
+                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    </div>
+                  </td>
+                </tr>
+              )}
+              {!isLoading && isError && (
+                <tr>
+                  <td colSpan={COLUMN_COUNT} className="py-12 text-center text-sm">
+                    <p className="text-destructive">Failed to load enrolments. Please try again.</p>
+                    <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+                      <RefreshCw className="mr-2 h-3.5 w-3.5" /> Retry
+                    </Button>
+                  </td>
+                </tr>
+              )}
+              {!isLoading && !isError && items.length === 0 && (
+                <tr>
+                  <td colSpan={COLUMN_COUNT} className="py-12 text-center text-sm text-muted-foreground">
+                    {status === "all" ? "No enrolments yet." : "No enrolments with this status."}
+                  </td>
+                </tr>
+              )}
+              {!isLoading && !isError && items.map((row) => <EnrolmentRow key={row.id ?? row.userId} row={row} />)}
+            </tbody>
+          </table>
+        </div>
+        {!isLoading && !isError && (
+          <DataPagination
+            page={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            totalPages={totalPages}
+            onPageChange={(p) => updateParams({ page: p })}
+            onPageSizeChange={(size) => updateParams({ size, page: 1 })}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+          />
+        )}
       </div>
-
-      {!isLoading && !isError && totalCount > 0 && (
-        <DataPagination
-          page={page}
-          pageSize={pageSize}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          onPageChange={(p) => updateParams({ page: p })}
-          onPageSizeChange={(size) => updateParams({ size, page: 1 })}
-          pageSizeOptions={PAGE_SIZE_OPTIONS}
-        />
-      )}
     </div>
   );
 }

@@ -8,6 +8,13 @@ export async function getUsers(params?: Record<string, string>): Promise<unknown
   return response?.data;
 }
 
+// Period (optional): today, 24h, 7d, 30d, 90d, all — same values as the dashboard
+export async function getUserStats(period?: string): Promise<unknown> {
+  const params = period ? { Period: period } : undefined;
+  const response = await api.get("/api/v1/admin/users/stats", { params });
+  return response?.data;
+}
+
 export async function getUserProfile(userId: string): Promise<unknown> {
   const response = await api.get(`/api/v1/admin/users/${userId}/profile`);
   return response?.data;
